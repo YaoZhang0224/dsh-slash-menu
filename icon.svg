@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="dsmBlue" x1="120" y1="70" x2="900" y2="960" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2FD4F5"/>
+      <stop offset="0.45" stop-color="#1FA6F5"/>
+      <stop offset="1" stop-color="#1668F2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- leading slash: flat ends, slightly rounded corners -->
+  <path fill="url(#dsmBlue)"
+        d="M450 78 L560 78 A18 18 0 0 1 571.2 94.7 L251.8 883.3
+           A18 18 0 0 1 227 900 L116 900 A18 18 0 0 1 104.8 883.3
+           L425.2 94.7 A18 18 0 0 1 450 78 Z"/>
+
+  <!-- /goal : target with an arrow -->
+  <g fill="none" stroke="url(#dsmBlue)">
+    <circle cx="748" cy="222" r="112" stroke-width="36"/>
+    <circle cx="748" cy="222" r="50" stroke-width="28"/>
+  </g>
+  <circle cx="748" cy="222" r="20" fill="url(#dsmBlue)"/>
+  <path d="M760 210 852 118" stroke="url(#dsmBlue)" stroke-width="17" stroke-linecap="round"/>
+  <path d="M836 74 900 62 888 126Z" fill="url(#dsmBlue)"/>
+
+  <!-- /skill : puzzle piece, knobs up and right, sockets left and bottom -->
+  <path fill="url(#dsmBlue)"
+        d="M576 396 H648 A34 34 0 1 1 720 396 H786 V458
+           A34 34 0 1 1 786 528 V590 H720
+           A34 34 0 1 0 648 590 H576 V528
+           A34 34 0 1 0 576 458 Z"/>
+
+  <!-- /plan : document with lines -->
+  <rect x="470" y="656" width="232" height="248" rx="28" fill="url(#dsmBlue)"/>
+  <g fill="#FFFFFF">
+    <rect x="512" y="702" width="144" height="22" rx="11"/>
+    <rect x="512" y="758" width="144" height="22" rx="11"/>
+    <rect x="512" y="814" width="98" height="22" rx="11"/>
+  </g>
+</svg>

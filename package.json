@@ -1,0 +1,61 @@
+{
+  "name": "dsh-slash-menu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A slash-command menu for DeepSeek Harness: a \"/\" button in the composer toolbar, left of the model selector, listing all eight official DSH slash commands with Chinese aliases, second-level sub-option panels, native blue command chips, and a live skill catalogue read from the host.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "cordis",
+    "plugin",
+    "slash-command",
+    "composer",
+    "ui",
+    "skill"
+  ],
+  "homepage": "https://github.com/YaoZhang0224/dsh-slash-menu#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YaoZhang0224/dsh-slash-menu.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YaoZhang0224/dsh-slash-menu/issues"
+  },
+  "author": "YaoZhang0224",
+  "license": "MIT",
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "screenshot-1.png",
+    "screenshot-2.png"
+  ],
+  "engines": {
+    "dsh": "*"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

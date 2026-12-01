@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Slash Command Menu",
+    "description": "Adds a \"/\" button in the composer toolbar, directly left of the model selector. Click it to open a dropdown listing all official DSH slash commands (/file, /goal, /plan, /feedback, /compact, /permission, /model, /export) with their Chinese aliases, arguments and one-line purpose. Hovering /goal, /plan, /feedback or /permission opens a second panel on the right with that command's documented forms (/goal pause, /plan off, /permission read-only, ...). A final non-clickable Skills group expands on hover into every skill available in the current session and refreshes live when a skill plugin is installed or removed. Picking an entry inserts it into the draft so Enter runs it. Colors, font and size follow the composer theme in light and dark.",
+    "detail": "README.md"
+  }
+}

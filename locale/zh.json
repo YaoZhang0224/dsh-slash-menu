@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "斜杠指令菜单",
+    "description": "在输入框工具栏、模型选择按钮左侧新增一个「/」按钮，点开后以下拉菜单列出 DSH 官方全部斜杠指令（/file、/goal、/plan、/feedback、/compact、/permission、/model、/export），并显示各自的中文别名、参数与一句话说明；其中 /goal、/plan、/feedback、/permission 悬停还会在右侧展开二级子选项，可直接选到 /goal pause、/plan off、/permission read-only 这类完整命令。菜单末尾另有一个不可点击的「技能」分组，悬停展开本机当前会话可调用的全部 skill，并随插件的安装与卸载实时刷新。选择后会把指令写入草稿，回车即可执行。配色、字体与字号跟随输入框主题，浅色与深色模式均适配。",
+    "detail": "README.md"
+  }
+}

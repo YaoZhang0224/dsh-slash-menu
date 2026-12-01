@@ -38,10 +38,12 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
+    "icon-180.png",
     "README.md",
     "LICENSE",
     "screenshot-1.png",
-    "screenshot-2.png"
+    "screenshot-2.png",
+    "screenshots.json"
   ],
   "engines": {
     "dsh": "*"

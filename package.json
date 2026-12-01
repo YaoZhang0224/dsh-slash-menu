@@ -1,7 +1,6 @@
 {
   "name": "dsh-slash-menu",
-  "version": "1.0.0",
-  "private": true,
+  "version": "1.0.1",
   "type": "module",
   "description": "A slash-command menu for DeepSeek Harness: a \"/\" button in the composer toolbar, left of the model selector, listing all eight official DSH slash commands with Chinese aliases, second-level sub-option panels, native blue command chips, and a live skill catalogue read from the host.",
   "keywords": [
@@ -59,5 +58,12 @@
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
     }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-client-ui-conversation": "*"
   }
 }

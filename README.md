@@ -34,25 +34,38 @@ DSH 的斜杠指令有 8 条，但具体哪 8 条、各自吃什么参数、中�
 
 ## 安装
 
-### 方式一：从 GitHub 安装（推荐）
+### 方式一：安装包（最简单，不需要 Node、不需要 git）
+
+在 **设置 → 插件 → 安装** 里把下面这个地址粘进安装输入框：
+
+```
+https://github.com/YaoZhang0224/dsh-slash-menu/releases/download/v1.0.1/dsh-slash-menu-1.0.1.tgz
+```
+
+这个 tgz 是预构建的，没有 `dependencies` 也没有 `peerDependencies`，装的时候不会再去 npm 拉任何东西，所以没有 registry 访问问题。装完在 **插件 → 已安装** 里启用 `dsh-slash-menu`，刷新页面即可生效，不需要重启应用。
+
+### 方式二：命令行
+
+在 DSH 的 profile 目录（例如 `C:\Users\Yao\.dsh\profiles\desktop`）里执行：
+
+```bash
+pnpm add https://github.com/YaoZhang0224/dsh-slash-menu/releases/download/v1.0.1/dsh-slash-menu-1.0.1.tgz
+```
+
+再把 `dsh-slash-menu` 加入该 `package.json` 的 `dsh.profile.bundles` 数组。插件自带的 `cordis.patch.yml` 负责把 bundle 行插入 Cordis 运行时，不需要手改 profile 的 `cordis.patch.yml`。
+
+### 方式三：从源码链接（开发用）
 
 ```bash
 git clone https://github.com/YaoZhang0224/dsh-slash-menu.git
-```
-
-然后在 DSH 的 profile 目录（例如 `C:\Users\Yao\.dsh\profiles\desktop`）里链接它：
-
-```bash
 pnpm add "link:D:/path/to/dsh-slash-menu"
 ```
 
-最后把 `dsh-slash-menu` 加入该 `package.json` 的 `dsh.profile.bundles` 数组。插件自带的 `cordis.patch.yml` 负责把 bundle 行插入 Cordis 运行时，不需要手改 profile 的 `cordis.patch.yml`。
+同样要把 `dsh-slash-menu` 加进 `dsh.profile.bundles`。改完 `client.js` 刷新页面即生效，不用重新安装。
 
-### 方式二：插件管理界面
+### 为什么不在 npm 上
 
-用 DSH 的插件管理界面安装本地目录（`install_bundle`，target 指向本目录）即可，界面会自动写入上面两行配置。
-
-装好后刷新页面即可生效，不需要重启应用。
+这个包目前没有发布到 npm，所以 **插件 → 发现** 里搜不到它（那个索引只收 npm 包）。上面的 tgz 方式已经能让任何人装上，不需要 npm。
 
 ## 卸载
 

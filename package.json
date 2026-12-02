@@ -1,6 +1,6 @@
 {
   "name": "dsh-slash-menu",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "description": "A slash-command menu for DeepSeek Harness: a \"/\" button in the composer toolbar, left of the model selector, listing all eight official DSH slash commands with Chinese aliases, second-level sub-option panels, native blue command chips, and a live skill catalogue read from the host.",
   "keywords": [

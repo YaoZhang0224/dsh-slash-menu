@@ -307,6 +307,10 @@ window.__ModuleLoader__.load({
       /** Monotonic token: a superseded fetch never writes its result. */
       let generation = 0
       let sessionId = null
+      /** Backoff of the readiness retry: a not-yet-open session answers later. */
+      let retryTimer = null
+      let retryAttempt = 0
+      const RETRY_DELAYS = [400, 1000, 2000, 4000, 8000]
 
       const emit = () => {
         for (const listener of [...listeners]) {
@@ -323,23 +327,55 @@ window.__ModuleLoader__.load({
         emit()
       }
 
+      const cancelRetry = () => {
+        if (retryTimer !== null) {
+          clearTimeout(retryTimer)
+          retryTimer = null
+        }
+      }
+
+      const scheduleRetry = () => {
+        if (retryTimer !== null) return
+        if (sessionId === null) return
+        if (retryAttempt >= RETRY_DELAYS.length) return
+        const delay = RETRY_DELAYS[retryAttempt]
+        retryAttempt += 1
+        retryTimer = setTimeout(() => {
+          retryTimer = null
+          stale = true
+          load(sessionId)
+        }, delay)
+      }
+
       const load = id => {
         if (id === undefined || id === null) return
         sessionId = id
         if (!stale && state.status === 'ready') return
         const current = ++generation
+        // Keep whatever was already read on screen while a refetch runs: a
+        // transient Host failure must not blank a working list.
         if (state.status !== 'loading') write({ status: 'loading', skills: state.skills, failure: null })
         Promise.resolve()
           .then(() => fetchSkills(id))
           .then(skills => {
             if (current !== generation) return
             stale = false
+            retryAttempt = 0
+            cancelRetry()
             write({ status: 'ready', skills, failure: null })
           })
           .catch(error => {
             if (current !== generation) return
-            write({ status: 'failed', skills: [], failure: error })
+            // A rejected read is "no answer yet", not "no skills": keep the
+            // last good list and retry, so a count that was correct never
+            // collapses to zero because the session was still opening.
+            if (state.skills.length > 0) {
+              write({ status: 'ready', skills: state.skills, failure: error })
+            } else {
+              write({ status: 'failed', skills: [], failure: error })
+            }
             console.error('[dsh-slash-menu] skill catalogue unavailable:', error)
+            scheduleRetry()
           })
       }
 
@@ -357,6 +393,8 @@ window.__ModuleLoader__.load({
         invalidate() {
           stale = true
           generation += 1
+          retryAttempt = 0
+          cancelRetry()
           if (listeners.size > 0 && sessionId !== null) load(sessionId)
         },
       }
@@ -1115,25 +1153,37 @@ window.__ModuleLoader__.load({
          * retained, open session — the same guard the shipped `/` menu uses,
          * because the Host answers `skills/list` from the session's own cwd and
          * agent preset.
+         *
+         * Both guards below describe a session that is not READY yet, not a
+         * session without skills: a restored session is retained a moment after
+         * the composer first renders, and `openState` flips to `open` only once
+         * its history is loaded. Resolving `[]` there would be indistinguishable
+         * from "no skills installed" and would be cached as the answer, which is
+         * how the count could collapse to zero and stay there. Reject instead:
+         * the store treats a rejection as "no answer yet" and retries.
          */
         const fetchSkills = async sessionId => {
-          if (sessions === undefined || sessions === null) return []
-          if (sessions.binding(sessionId) === undefined) return []
-          const abort = new AbortController()
-          try {
-            return await sessions.using(sessionId, { source: 'slashMenuSkills', signal: abort.signal }, async reference => {
-              abort.signal.throwIfAborted()
-              const state = reference.binding.session.getSnapshot()
-              if (state.openState !== 'open') return []
-              const result = await remoteSkills.list({ sessionId }, abort.signal)
-              abort.signal.throwIfAborted()
-              if (!result.ok) throw new Error('skills/list failed: ' + result.error.code + ': ' + result.error.message)
-              return result.value.skills
-            })
-          } catch (error) {
-            console.error('[dsh-slash-menu] skills/list failed:', error)
-            throw error
+          if (sessions === undefined || sessions === null) {
+            throw new Error('session service unavailable')
           }
+          if (remoteSkills === undefined || remoteSkills === null) {
+            throw new Error('skills Remote unavailable')
+          }
+          if (sessions.binding(sessionId) === undefined) {
+            throw new Error('session "' + sessionId + '" is not retained yet')
+          }
+          const abort = new AbortController()
+          return await sessions.using(sessionId, { source: 'slashMenuSkills', signal: abort.signal }, async reference => {
+            abort.signal.throwIfAborted()
+            const state = reference.binding.session.getSnapshot()
+            if (state.openState !== 'open') {
+              throw new Error('session "' + sessionId + '" is not open yet')
+            }
+            const result = await remoteSkills.list({ sessionId }, abort.signal)
+            abort.signal.throwIfAborted()
+            if (!result.ok) throw new Error('skills/list failed: ' + result.error.code + ': ' + result.error.message)
+            return result.value.skills
+          })
         }
 
         const skillStore = createSkillStore(fetchSkills)

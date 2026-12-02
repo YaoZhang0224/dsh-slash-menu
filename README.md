@@ -110,7 +110,7 @@ pnpm add "link:D:/path/to/dsh-slash-menu"
 - **弹层**：输入框是贴底停靠的，向下展开会被裁掉，所以菜单 `createPortal` 到 `document.body` 并用 `position: fixed` 向上展开；位置按触发按钮的 `getBoundingClientRect()` 计算，滚动/缩放时跟随。
 - **二级面板**：子选项面板同样 portal 到 `document.body`，锚定在悬停那一行的 `getBoundingClientRect()` 上；默认贴菜单右缘展开，右侧空间不足时翻转到左侧。纵向上把菜单自身的上下边缘当作可用区间——面板不会向下探出菜单、压到输入框工具栏上（那样看着和所在行脱节），放不下时在区间内上移，并把面板 4px 的内边距补偿掉，让第一个子项的文字与所悬停的行标签对齐。第一个面板立即出现；已有面板时切换行要等 220ms 指针停稳，因为斜向移向面板的途中会划过中间的行。离开行有 200ms 宽限期，指针移进子面板会同时取消关闭与切换两个定时器，避免斜向移动时闪断或误换。
 - **焦点**：菜单本身永不夺取焦点，触发按钮与行在 `pointerdown` 阶段阻止默认行为，因此草稿编辑器的光标位置在整个交互中保持不变，选中后可以接着打字。
-- **技能清单**：`inject: ['slots', 'locale', 'remote', 'remote.skills']`，经 `ctx.remote.skills.list({ sessionId }, signal)` 取回**当前会话可调用**的 skill（官方 `SessionSkillCatalog` 已过滤 `userInvocable`）。调用前先确认会话已 retain 且历史处于 `open`，否则直接返回空，不发无效 RPC；结果缓存由 `createSkillStore` 管理（`idle`/`loading`/`ready`/`failed` 四态、generation 计数防止过期响应覆盖新结果），只在菜单打开时才真正拉取。
+- **技能清单**：`inject: ['slots', 'locale', 'remote', 'remote.skills']`，经 `ctx.remote.skills.list({ sessionId }, signal)` 取回**当前会话可调用**的 skill（官方 `SessionSkillCatalog` 已过滤 `userInvocable`）。调用前先确认会话已 retain 且历史处于 `open`，这两个条件不满足时**抛错而不是返回空**——「会话还没准备好」和「本机没有 skill」必须区分开，否则一次过早的读取会被当成有效答案缓存下来，数量就永久停在 0。缓存由 `createSkillStore` 管理（`idle`/`loading`/`ready`/`failed` 四态、generation 计数防止过期响应覆盖新结果），只在菜单打开时才真正拉取；失败时保留上一次的有效列表，并按 400ms/1s/2s/4s/8s 退避重试，最多 5 次。
 - **实时刷新**：`ctx.remote.$on('plugin-manager/changed')`、`ctx.remote.$on('agent-preset/selected')`、`ctx.on('connection/reset')` 三个事件都会把缓存标记为 stale 并在面板打开时就地重取，所以安装/卸载 skill 插件、切换 Agent 预设、重连之后列表都会自动更新。
 - **样式**：菜单与子面板直接复刻官方 `MenuSurface`：`background: var(--dsw-menu-surface-fill)` + `backdrop-filter: var(--dsw-menu-backdrop-filter)` + `box-shadow: var(--dsw-elevation-prominent)`，`border: 0`，圆角 `--dsw-radius-lg`；行高 30px、圆角 `--dsw-radius-md`、悬停 `--dsw-alias-interactive-bg-hover`。插件只注入一个带 `data-plugin="dsh-slash-menu"` 的 `<style>`，随插件卸载一起移除。
 
@@ -140,6 +140,7 @@ dsh-slash-menu/
 - 只有带参数块的指令会生成蓝色 chip（`/goal`、`/plan`、`/feedback`、`/permission`），其余保持普通文字——这是官方 claim 机制决定的，官方「/」补全同样如此。
 - `/model` 在子代理会话中不可用（官方限制），菜单仍会列出并插入。
 - 技能面板只显示**当前会话可用**的 skill；`modelInvocable: false` 的会在说明行标注「仅手动调用」。
+- 技能面板若显示 0 且提示读取失败，通常是会话尚未加载完（刚打开 DSH、刚切换会话），面板会自行退避重试；已读到过的列表不会因为一次失败被清空。
 - 未做移动端窄屏专门适配（仅在 ≤520px 时收紧按钮内边距；子面板会自动翻转方向）。
 
 ## 兼容性

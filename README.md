@@ -39,7 +39,7 @@ DSH 的斜杠指令有 8 条，但具体哪 8 条、各自吃什么参数、中�
 在 **设置 → 插件 → 安装** 里把下面这个地址粘进安装输入框：
 
 ```
-https://github.com/YaoZhang0224/dsh-slash-menu/releases/download/v1.0.2/dsh-slash-menu-1.0.2.tgz
+https://github.com/YaoZhang0224/dsh-slash-menu/releases/download/v1.0.3/dsh-slash-menu-1.0.3.tgz
 ```
 
 这个 tgz 是预构建的，没有 `dependencies` 也没有 `peerDependencies`，装的时候不会再去 npm 拉任何东西，所以没有 registry 访问问题。装完在 **插件 → 已安装** 里启用 `dsh-slash-menu`，刷新页面即可生效，不需要重启应用。
@@ -49,7 +49,7 @@ https://github.com/YaoZhang0224/dsh-slash-menu/releases/download/v1.0.2/dsh-slas
 在 DSH 的 profile 目录（例如 `C:\Users\Yao\.dsh\profiles\desktop`）里执行：
 
 ```bash
-pnpm add https://github.com/YaoZhang0224/dsh-slash-menu/releases/download/v1.0.2/dsh-slash-menu-1.0.2.tgz
+pnpm add https://github.com/YaoZhang0224/dsh-slash-menu/releases/download/v1.0.3/dsh-slash-menu-1.0.3.tgz
 ```
 
 再把 `dsh-slash-menu` 加入该 `package.json` 的 `dsh.profile.bundles` 数组。插件自带的 `cordis.patch.yml` 负责把 bundle 行插入 Cordis 运行时，不需要手改 profile 的 `cordis.patch.yml`。
